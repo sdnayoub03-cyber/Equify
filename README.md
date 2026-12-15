@@ -4,12 +4,6 @@
 
 Equify est une application mobile open source conçue pour mieux organiser la vie à plusieurs. Son objectif est de partager les corvées de manière équitable entre les membres d'une famille, d'une colocation ou d'un foyer, sans devoir négocier chaque tâche à la main.
 
-## Télécharger le code source
-
-[**Equify V15 — code source complet (ZIP)**](Equify_V15_Open_Source_Documente.zip)
-
-Cette première publication fournit le projet complet dans une archive (105 fichiers, Flutter, SQL, médias, tests et guides). Téléchargez puis décompressez le ZIP et ouvrez le dossier Equify_V15. Le projet n’est pas encore disponible sous forme de fichiers Git séparés.
-
 ## Le principe
 
 Chaque membre possède son propre compte. Le foyer dispose d'un planning commun et d'un catalogue de tâches. Equify répartit le travail en tenant compte de la difficulté des corvées, de la charge attribuée récemment et des absences. Les membres peuvent suivre leur progression, valider leurs tâches et proposer des échanges. Un classement hebdomadaire rend les contributions visibles, sans imposer un partage strictement identique du nombre de tâches.
@@ -77,7 +71,7 @@ V15 est une version de développement. Un APK Android de test a été compilé e
 ## Installation pour les développeurs
 
 1. Installer Flutter (la CI est configurée pour Flutter 3.50.3), Android Studio/SDK, Java et Python 3.
-2. Télécharger et décompresser le ZIP ci-dessus, puis ouvrir un terminal dans le dossier Equify_V15.
+2. Cloner le dépôt, puis ouvrir un terminal dans sa racine.
 3. Créer son **propre** projet Supabase de développement. Suivre les migrations ci-dessous.
 4. Copier `equify.example.json` sous le nom `equify.local.json` puis renseigner l'URL et la clé publiable de son projet. Ne jamais utiliser une clé service_role dans Flutter.
 
