@@ -1,0 +1,47 @@
+name: Import Equify V15 source (one-time)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-source.yml']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: github.repository == 'sdnayoub03-cyber/Equify' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack the approved public archive
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, stat, subprocess, zipfile
+          archive = pathlib.Path('Equify_V15_Open_Source_Documente.zip')
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == 'e168710bde079e85e37a405ae1c5f6eb9f72e34094fffcff6b57269f6a3191d2', 'Unexpected archive digest'
+          if pathlib.Path('lib/main.dart').exists():
+              print('Source already imported; no changes.')
+              raise SystemExit(0)
+          with zipfile.ZipFile(archive) as z:
+              files = [f for f in z.infolist() if not f.is_dir()]
+              assert len(files) == 105
+              paths = []
+              for f in files:
+                  p = pathlib.PurePosixPath(f.filename)
+                  assert p.parts[0] == 'Equify_V15' and '..' not in p.parts and not p.is_absolute()
+                  rel = pathlib.Path(*p.parts[1:])
+                  assert '.git' not in rel.parts and not stat.S_ISLNK(f.external_attr >> 16)
+                  if rel.as_posix() == '.github/workflows/build.yml':
+                      continue  # Install the reviewed CI separately.
+                  rel.parent.mkdir(parents=True, exist_ok=True)
+                  rel.write_bytes(z.read(f))
+                  paths.append(str(rel))
+              assert len(paths) == 104
+              pathlib.Path('android/gradlew').chmod(0o755)
+              subprocess.run(['git', 'add', '-f', '--', *paths], check=True)
+          PY
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Import the reviewed Equify V15 source files'
+          git push origin HEAD:main
