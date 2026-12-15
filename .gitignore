@@ -1,0 +1,40 @@
+# Local backend configuration (never commit project-specific credentials)
+equify.local.json
+*.local.json
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+# Flutter / IDE
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+coverage/
+.idea/
+.vscode/
+*.iml
+android/local.properties
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+# Firebase project configuration and server credentials
+google-services.json
+equify_firebase.xml
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Generated releases and private local tooling
+*.apk
+*.aab
+*.pem
+*.p12
+*.key
+android/.gradle/
+.cxx/
+node_modules/
+supabase/.temp/
+.supabase/
+.DS_Store
