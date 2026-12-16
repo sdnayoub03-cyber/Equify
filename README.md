@@ -4,6 +4,19 @@
 
 Equify est une application mobile open source conçue pour mieux organiser la vie à plusieurs. Son objectif est de partager les corvées de manière équitable entre les membres d'une famille, d'une colocation ou d'un foyer, sans devoir négocier chaque tâche à la main.
 
+## Accéder directement au code source
+
+| Contenu | Accès direct |
+| --- | --- |
+| **Code principal** | [Ouvrir](lib/main.dart) |
+| **Interface et fonctionnalités** | [Ouvrir](lib/) |
+| **Code SQL et base de données** | [Ouvrir](supabase/) |
+| **Configuration Android** | [Ouvrir](android/) |
+| **Images, vidéos et tutoriel** | [Ouvrir](assets/) |
+| **Tests** | [Ouvrir](test/) |
+
+Les six accès sont aussi disponibles à la racine sous forme de fichiers portant ces intitulés. Les dossiers techniques sont conservés afin que le projet reste compilable.
+
 ## Le principe
 
 Chaque membre possède son propre compte. Le foyer dispose d'un planning commun et d'un catalogue de tâches. Equify répartit le travail en tenant compte de la difficulté des corvées, de la charge attribuée récemment et des absences. Les membres peuvent suivre leur progression, valider leurs tâches et proposer des échanges. Un classement hebdomadaire rend les contributions visibles, sans imposer un partage strictement identique du nombre de tâches.
