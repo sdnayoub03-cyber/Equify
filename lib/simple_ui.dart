@@ -53,13 +53,14 @@ class SimpleLink extends StatelessWidget {
 class SimpleTodayView extends StatelessWidget {
   const SimpleTodayView({super.key, required this.day, required this.open,
     required this.completed, required this.points, required this.tile,
-    required this.onPlanning, this.householdName = ''});
+    required this.onPlanning, this.householdName = '', this.pointsLabel = 'cette semaine'});
   final DateTime day;
   final List<RowData> open, completed;
   final int points;
   final Widget Function(RowData) tile;
   final VoidCallback onPlanning;
   final String householdName;
+  final String pointsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +94,7 @@ class SimpleTodayView extends StatelessWidget {
                     boxShadow: const [BoxShadow(color: Color(0x9967edff), blurRadius: 7)]))),
             ])))),
           const SizedBox(height: 9),
-          Text('$points pts cette semaine', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white)),
+          Text('$points pts $pointsLabel', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white)),
           ])),
         ])),
       const SizedBox(height: 22),

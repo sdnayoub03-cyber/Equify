@@ -19,8 +19,8 @@ Future<List<RowData>> loadPages(PageQuery query, {int size = 200}) async {
 class HouseholdData {
   const HouseholdData({this.members = const [], this.chores = const [], this.week = const [],
     this.due = const [], this.doneToday = const [], this.scores = const [], this.currentScores = const [],
-    this.requests = const [], this.exchanges = const [], this.rewards = const [], this.notifications = const []});
-  final List<RowData> members, chores, week, due, doneToday, scores, currentScores, requests, exchanges, rewards, notifications;
+    this.requests = const [], this.exchanges = const [], this.rewards = const [], this.notifications = const [], this.challenge = const []});
+  final List<RowData> members, chores, week, due, doneToday, scores, currentScores, requests, exchanges, rewards, notifications, challenge;
 }
 
 class HouseholdRepository {
@@ -32,6 +32,16 @@ class HouseholdRepository {
   Future<List<RowData>> scores(String home, DateTime monday) => loadPages((a, b) =>
       db.rpc('equify_week_scores', params: {'h': home, 'w': dayKey(monday)})
           .order('place').order('display_name').order('user_id').range(a, b));
+
+  Future<List<RowData>> challengeScores(String h) async {
+    try {
+      return await loadPages((a,b) => db.rpc('equify_challenge_scores', params: {'h':h})
+          .order('points',ascending:false).order('display_name').order('user_id').range(a,b));
+    } on PostgrestException {
+      // Le reste de V15 fonctionne si la migration optionnelle est absente.
+      return [];
+    }
+  }
 
   Future<List<RowData>> assignmentsFor(String h, DateTime week) {
     final from = startInstant(week).toIso8601String();
@@ -71,9 +81,10 @@ class HouseholdRepository {
           .isFilter('read_at', null).order('created_at', ascending: false).order('id').range(a, b)),
       db.from('equify_notifications').select().eq('household_id', h).eq('user_id', user)
           .not('read_at', 'is', null).order('created_at', ascending: false).order('id').limit(50),
+      challengeScores(h),
     ]);
     return HouseholdData(members: lists[0], chores: lists[1], week: lists[2], due: lists[3], doneToday: lists[4],
       scores: lists[5], currentScores: lists[6], requests: [...lists[7], ...lists[8]],
-      exchanges: [...lists[9], ...lists[10]], rewards: lists[11], notifications: [...lists[12], ...lists[13]]);
+      exchanges: [...lists[9], ...lists[10]], rewards: lists[11], notifications: [...lists[12], ...lists[13]], challenge: lists[14]);
   }
 }

@@ -8,6 +8,8 @@ import 'calendar.dart';
 import 'household_data.dart';
 import 'legacy.dart';
 import 'planner.dart';
+import 'planner_simulation.dart';
+import 'challenge_card.dart';
 import 'push.dart';
 import 'photo_proof.dart';
 import 'tutorial_video.dart';
@@ -354,6 +356,21 @@ class _HouseholdPageState extends State<HouseholdPage> with WidgetsBindingObserv
   Future<void> member(String name, dynamic until) => act(() async {
     await db.rpc('equify_member', params: {'h': homeId, 'n': name, 'absent': until});
   });
+  Future<void> activateChallengeRest() async {
+    if (busy || homeId == null) return;
+    final accepted = await showDialog<bool>(context: context, builder: (dialog) =>
+      AlertDialog(title: const Text('Activer ton pass repos ?'),
+        content: const Text('Tu seras en repos jusqu’au prochain cycle. Les tâches restantes seront redistribuées, si un autre membre est disponible. Le repos ne peut pas être annulé.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Annuler')),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('Activer')),
+        ]));
+    if (accepted != true || !mounted) return;
+    await act(() async {
+      final moved = await db.rpc('equify_activate_rest',params: {'h':homeId});
+      toast('Repos actif · $moved corvée(s) redistribuée(s).');
+    });
+  }
   Future<void> setReward() async {
     final name = await prompt('Récompense du ${dateLabel(week)}', initial: data.rewards.firstOrNull?['label'] ?? '', label: 'Ex. choisir le film', max: 200);
     if (name == null || !mounted) return;
@@ -371,9 +388,11 @@ class _HouseholdPageState extends State<HouseholdPage> with WidgetsBindingObserv
   String get householdName => homes.where((h) => h['id'] == homeId).firstOrNull?['name'] as String? ?? 'Mon foyer';
 
   List<Widget> todayView() {
-    final score = data.currentScores.where((r) => r['user_id'] == uid).firstOrNull;
+    final challenge = data.challenge.where((r) => r['user_id'] == uid).firstOrNull;
+    final score = challenge ?? data.currentScores.where((r) => r['user_id'] == uid).firstOrNull;
     return [SimpleTodayView(day: algerDay(DateTime.now()), open: data.due,
       completed: data.doneToday, points: (score?['points'] as num?)?.toInt() ?? 0,
+      pointsLabel: challenge == null ? 'cette semaine' : 'ce cycle',
       tile: tile, onPlanning: () { selectTab(1); if (week != weekNow()) changeWeek(weekNow()); })];
   }
   List<Widget> planningView() {
@@ -389,6 +408,11 @@ class _HouseholdPageState extends State<HouseholdPage> with WidgetsBindingObserv
         else if (canPlan)
           FilledButton.icon(onPressed: plan, icon: const Icon(Icons.auto_awesome_outlined),
             label: const Text('Répartir la semaine')),
+        if (data.chores.any((c) => c['active'] == true))
+          OutlinedButton.icon(
+            onPressed: () => showPlannerSimulation(context, data, week),
+            icon: const Icon(Icons.calculate_outlined),
+            label: const Text('Simuler en C')),
         if (data.chores.isNotEmpty) Align(alignment: Alignment.centerLeft,
           child: TextButton(onPressed: () => showDetail(_Detail.catalogue), child: const Text('Gérer les tâches'))),
       ],
@@ -498,6 +522,8 @@ class _HouseholdPageState extends State<HouseholdPage> with WidgetsBindingObserv
     ];
   }
   List<Widget> rankingView() => [
+    ChallengeCard(rows: data.challenge,userId: uid,onRest: activateChallengeRest,busy: busy),
+    heading('Historique hebdomadaire'),
     WeekNavigator(week: week, onWeek: changeWeek),
     const SizedBox(height: 8),
     if (data.scores.isEmpty) const Text('Aucun point cette semaine.'),

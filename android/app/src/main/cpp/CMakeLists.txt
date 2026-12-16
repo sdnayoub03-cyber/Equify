@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(equify_modules LANGUAGES C)
+add_library(equify_challenge SHARED equify_challenge.c)
+set_target_properties(equify_challenge PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
+target_compile_options(equify_challenge PRIVATE -Wall -Wextra)
+# Compatible avec le module C de planning fourni auparavant.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/equify_planner.c")
+    add_library(equify_planner SHARED equify_planner.c)
+    set_target_properties(equify_planner PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
+    target_compile_options(equify_planner PRIVATE -Wall -Wextra)
+endif()
